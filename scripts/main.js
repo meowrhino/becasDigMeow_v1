@@ -62,10 +62,14 @@
     currentThemeIndex = themes.indexOf(theme);
   }
 
+  // compartida a propósito con las otras webs del estudio (becasDigMeow, v2, chords)
+  const THEME_KEY = "meowrhino-theme";
+
   themeBtn.addEventListener("click", () => {
     currentThemeIndex = (currentThemeIndex + 1) % themes.length;
     const nextTheme = themes[currentThemeIndex];
     applyTheme(nextTheme);
+    try { localStorage.setItem(THEME_KEY, nextTheme); } catch {}
   });
 
   const CITY_TIMEZONE = "Europe/Madrid";
@@ -183,7 +187,11 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    checkSunBarcelona();
+    // si la visita ya eligió tema (aquí o en otra web del estudio), manda; si no, la luz del día
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch {}
+    if (themes.includes(saved)) applyTheme(saved);
+    else checkSunBarcelona();
   });
 
   // —————————————————————————
