@@ -1116,11 +1116,18 @@ function applyLanguage(lang) {
   }
 }
 
+// localStorage se comparte con todas las webs de meowrhino.github.io: clave propia y validada
+const LANG_KEY = "becasDigMeow_v1:lang";
+const validLang = (v) =>
+  v && LANGS.includes(v.toUpperCase()) ? v.toUpperCase() : null;
 const getInitialLang = () => {
-  const qp = new URLSearchParams(location.search).get("lang");
-  const fromQS =
-    qp && LANGS.includes(qp.toUpperCase()) ? qp.toUpperCase() : null;
-  return fromQS || localStorage.getItem("lang") || "ES";
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch {}
+  return (
+    validLang(new URLSearchParams(location.search).get("lang")) ||
+    validLang(saved) ||
+    "ES"
+  );
 };
 const setLangInURL = (lang) => {
   const u = new URL(location.href);
@@ -1137,7 +1144,7 @@ document.addEventListener("DOMContentLoaded", () => {
     langBtn.addEventListener("click", () => {
       currentLangIndex = (currentLangIndex + 1) % LANGS.length;
       const lang = LANGS[currentLangIndex];
-      localStorage.setItem("lang", lang);
+      try { localStorage.setItem(LANG_KEY, lang); } catch {}
       setLangInURL(lang);
       applyLanguage(lang);
     });
